@@ -23,7 +23,7 @@ Open the URL printed by Vite. For a production build, run `npm run build` and se
 
 The cabinet, stadium scene and symbol artwork were extracted from the supplied `rawhtml.html`. PixiJS renders the scene and animated reels with WebGL where available. The portrait layout rearranges the controls for small screens. No Spine skeleton or audio files were included in the source. Reel motion uses PixiJS sprite animation. Action sounds are now included from Kenney’s CC0 packs. The optional Spine integration can animate symbols when compatible exports are supplied.
 
-The extracted assets are committed in `public/assets`. To regenerate them after changing the source, install Pillow and run `python3 scripts/extract-assets.py`.
+The extracted assets are committed in `public/assets`. The optional extraction script requires the original `rawhtml.html` and Pillow; the game runs without that source file.
 
 ## Optional Spine animations
 
