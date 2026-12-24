@@ -31,11 +31,11 @@ const desktopLayout = {
   }
 };
 const portraitLayout = {
-  width:800,height:930, grid:{x:98,y:201,w:600,h:272},
+  width:430,height:831, grid:{x:65,y:167,w:299,h:260},
   buttons:{
-    bonus:[46,581,108,108],spin:[338,565,124,124],settings:[646,581,108,108],
-    auto:[205,723,82,82],fast:[359,723,82,82],sound:[513,723,82,82],
-    menu:[671,723,82,82],bet:[257,508,286,38]
+    bonus:[40,539,80,80],spin:[166,530,96,96],auto:[325,546,48,48],
+    fast:[117,643,44,44],sound:[196,643,44,44],menu:[272,643,44,44],
+    bet:[120,456,190,27],settings:[374,783,40,40]
   }
 };
 function text(value,x,y,size,color='#ffdc30',anchor=.5,extra={}) {
@@ -65,21 +65,7 @@ function createScene() {
   if (!mobile) {
     background=sprite('desktop');scene.addChild(background);
   } else {
-    background=sprite('portrait-bg');background.width=800;background.height=930;scene.addChild(background);
-    const cabinet=sprite('cabinet');cabinet.position.set(2,70);scene.addChild(cabinet);
-    circleControl(scene,100,635,53,'★','TAKE BONUS');
-    circleControl(scene,400,627,60,'↻','SPIN',true);
-    circleControl(scene,700,635,53,'⚙','SETTINGS');
-    circleControl(scene,246,764,40,'↻','AUTO');
-    circleControl(scene,400,764,40,'ϟ','FAST');
-    circleControl(scene,554,764,40,'♫','SOUND');
-    circleControl(scene,712,764,40,'☰','MENU');
-    const panel=new Graphics().roundRect(257,508,286,38,11).fill(0x071c25).stroke({color:0xd6ab21,width:2});
-    scene.addChild(panel);
-    const footer=new Graphics().rect(0,860,800,70).fill(0x071b20).rect(0,860,800,2).fill(0xe6bc2c);
-    scene.addChild(footer);
-    addText(scene,'COINS',25,875,15,'#b6d5c3',0);
-    addText(scene,'PLAY',775,875,15,'#b6d5c3',1);
+    background=sprite('mobile-cabinet');scene.addChild(background);
   }
   const b=layout.grid;
   reelLayer=new Container();scene.addChild(reelLayer);
@@ -93,7 +79,7 @@ function makeSymbol(name,x,y) {
   if(spineSymbols[name]) {
     const object=spineSymbols[name]();object.position.set(x,y);return object;
   }
-  const s=sprite(name);s.anchor.set(.5);s.width=60;s.height=60;s.position.set(x,y);return s;
+  const s=sprite(name);s.anchor.set(.5);s.width=mobile?52:60;s.height=mobile?52:60;s.position.set(x,y);return s;
 }
 function renderGrid(grid) {
   reelLayer.removeChildren().forEach(c=>c.destroy({children:true}));
@@ -108,13 +94,20 @@ function renderLabels() {
     addText(labels,state.status,574,645,10,'#c5e3d0');
     addText(labels,state.golden?'GOLDEN BET':state.freeSpins?`FREE SPINS  ◆  ${state.freeSpins}`:'PLACE YOUR BET',574,511,12,'#ffda00');
   } else {
-    addText(labels,money(state.balance),25,900,24,'#ffda00',0);
-    addText(labels,money(state.bet),775,900,24,'#ffda00',1);
-    addText(labels,state.status,400,842,15,'#c5e3d0');
-    addText(labels,state.golden?'GOLDEN BET':state.freeSpins?`FREE SPINS ◆ ${state.freeSpins}`:'PLACE YOUR BET',400,527,17,'#ffda00');
+    addText(labels,money(state.balance),63,813,19,'#ffda00',0);
+    addText(labels,money(state.bet),367,813,19,'#ffda00',1);
+    if(state.status==='DEMO PLAY  ◆  NO CASH VALUE') {
+      addText(labels,'DEMO PLAY',215,797,11,'#c5e3d0');
+      addText(labels,'NO CASH',215,811,11,'#ffda00');
+    } else {
+      const parts=state.status.split('◆').map(s=>s.trim());
+      addText(labels,parts[0],215,797,parts[0].length>16?8:10,'#c5e3d0');
+      addText(labels,parts[1]||'DEMO PLAY',215,811,(parts[1]||'').length>15?8:11,'#ffda00');
+    }
+    addText(labels,state.golden?'GOLDEN BET':state.freeSpins?`FREE SPINS ◆ ${state.freeSpins}`:'PLACE YOUR BET',215,470,11,'#ffda00');
   }
   if(!state.sound) {
-    const [x,y,r]=mobile?[554,764,38]:[1049.5,394.5,22];
+    const [x,y,r]=mobile?[218,665,20]:[1049.5,394.5,22];
     const muted=new Graphics().circle(x,y,r).fill(0x07552f)
       .stroke({color:0xd8ad24,width:2});
     labels.addChild(muted);
@@ -206,7 +199,7 @@ async function showBanner(title, subtitle, cue) {
   banner.position.set(b.x+b.w/2,b.y+b.h/2);
   scene.addChild(banner);
   banner.eventMode='none';
-  const w=422,h=106;
+  const w=mobile?270:422,h=mobile?76:106;
   const frame=new Graphics();
   const outline=[-w/2-20,0,-w/2+5,-h/2,w/2-5,-h/2,w/2+20,0,w/2-5,h/2,-w/2+5,h/2];
   frame.poly(outline.map((v,i)=>i%2?v+6:v)).fill({color:0x000000,alpha:.55});
@@ -215,9 +208,9 @@ async function showBanner(title, subtitle, cue) {
     .fill(0x073c2b).stroke({color:0x71500b,width:2});
   frame.roundRect(-w/2+22,-h/2+12,w-44,5,2).fill({color:0x6df5a1,alpha:.5});
   banner.addChild(frame);
-  const shadow=addText(banner,title,2,-13,34,'#382500');
-  const heading=addText(banner,title,0,-16,34,'#ffe05b');
-  addText(banner,subtitle,0,24,23,'#e5ffdb');
+  const shadow=addText(banner,title,2,mobile?-10:-13,mobile?23:34,'#382500');
+  const heading=addText(banner,title,0,mobile?-12:-16,mobile?23:34,'#ffe05b');
+  addText(banner,subtitle,0,mobile?17:24,mobile?16:23,'#e5ffdb');
   for(const x of [-w/2+21,w/2-21]) {
     const gem=new Graphics().poly([x-7,0,x,-10,x+7,0,x,10]).fill(0xffdb49)
       .stroke({color:0xfff4ab,width:1});
@@ -366,7 +359,7 @@ async function init() {
   await app.init({width:1132,height:675,backgroundAlpha:0,antialias:true,
     resolution:Math.min(devicePixelRatio||1,2),autoDensity:true,preference:'webgl'});
   document.querySelector('#canvas-host').append(app.canvas);
-  const files=[...SYMBOLS,'desktop','cabinet','portrait-bg'];
+  const files=[...SYMBOLS,'desktop','mobile-cabinet'];
   textures={};
   await Promise.all(files.map(async name=>{
     textures[name]=await Assets.load(`/assets/${name}.${name==='portrait-bg'?'jpg':'png'}`);
