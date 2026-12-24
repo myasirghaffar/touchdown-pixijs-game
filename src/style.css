@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; min-height: 100%; }
+body {
+  background: #071a19;
+  color: #f5e7b3;
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+#game {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #153e2b 0%, #071923 80%);
+}
+#stage { position: relative; flex: none; overflow: hidden; }
+#canvas-host, #controls { position: absolute; inset: 0; }
+#canvas-host canvas { display: block; width: 100% !important; height: 100% !important; }
+#controls { pointer-events: none; }
+.game-control {
+  position: absolute;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-control:hover:not(:disabled), .game-control:focus-visible {
+  outline: 2px solid #ffe152;
+  box-shadow: 0 0 18px #ffd21b9c, inset 0 0 12px #ffda4570;
+}
+.game-control:active:not(:disabled) { background: #ffdb3929; }
+.game-control:disabled { cursor: default; }
+.game-control[aria-pressed="true"] { box-shadow: 0 0 12px 2px #ffe544a0; }
+.game-control.pill { border-radius: 12px; }
+dialog {
+  width: min(460px, calc(100vw - 28px));
+  border: 1px solid #dbad29;
+  border-radius: 18px;
+  padding: 0;
+  background: linear-gradient(155deg, #14452e, #071b20 65%);
+  color: #f4efdb;
+  box-shadow: 0 18px 70px #000a, inset 0 0 0 3px #173b2a;
+}
+dialog::backdrop { background: #020b10bd; }
+.dialog-inner { padding: 24px; }
+h1 { color: #ffdb37; font-size: 25px; letter-spacing: 1px; margin: 0 0 15px; }
+#dialog-content { line-height: 1.5; font-size: 15px; }
+#dialog-content p { margin: 8px 0; }
+#dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+#dialog-actions button, #dialog-content button {
+  background: #117443; color: #fff5ce; border: 1px solid #c5a12d;
+  border-radius: 8px; padding: 10px 15px; font-weight: 700; cursor: pointer;
+}
+#dialog-actions button:disabled { opacity: .5; cursor: default; }
+.bet-options { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.bet-options button[aria-pressed="true"] { background: #e8c449 !important; color: #102419 !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

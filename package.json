@@ -1,0 +1,18 @@
+{
+  "name": "touchdown-jackpot",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@esotericsoftware/spine-pixi-v8": "^4.3.16",
+    "pixi.js": "^8.0.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1"
+  }
+}
