@@ -10,6 +10,12 @@ const stage = document.querySelector('#stage');
 const controls = document.querySelector('#controls');
 const dialog = document.querySelector('#dialog');
 const announcement = document.querySelector('#announcement');
+const loader = document.querySelector('#loader');
+const loadingStatus = document.querySelector('#loading-status');
+const loadingFill = document.querySelector('#loading-fill');
+const loadingTrack = document.querySelector('#loading-track');
+const loadingPercent = document.querySelector('#loading-percent');
+const loadingStartedAt = performance.now();
 const state = {
   grid:[...INITIAL_GRID], balance:113.08, bet:1, fast:false, auto:false, sound:false,
   golden:false, freeSpins:0, bonusMultiplier:1, spinning:false, presenting:false, status:'DEMO PLAY  ◆  NO CASH VALUE',
@@ -22,6 +28,21 @@ let ready = false, busyTimer;
 let spineSymbols = {};
 const controlButtons = new Map();
 const media = matchMedia('(max-width: 820px)');
+function updateLoading(progress,message) {
+  const value=Math.max(0,Math.min(100,Math.round(progress)));
+  loadingFill.style.width=`${value}%`;
+  loadingTrack.setAttribute('aria-valuenow',String(value));
+  loadingPercent.textContent=`${value}%`;
+  loadingStatus.textContent=message;
+}
+async function finishLoading() {
+  const minimumVisibleMs=1500;
+  const remainingMs=minimumVisibleMs-(performance.now()-loadingStartedAt);
+  if(remainingMs>0) await new Promise(resolve=>setTimeout(resolve,remainingMs));
+  updateLoading(100,'Game ready');
+  requestAnimationFrame(()=>loader.classList.add('is-done'));
+  setTimeout(()=>loader.remove(),400);
+}
 const desktopLayout = {
   width:1132,height:675, grid:{x:272,y:185,w:600,h:272},
   buttons:{
@@ -470,15 +491,22 @@ function act(key) {
 }
 async function init() {
   mobile=media.matches;layout=mobile?portraitLayout:desktopLayout;
+  updateLoading(4,'Preparing game renderer...');
   await app.init({width:1132,height:675,backgroundAlpha:0,antialias:true,
     resolution:Math.min(devicePixelRatio||1,2),autoDensity:true,preference:'webgl'});
+  updateLoading(8,'Loading game assets...');
   document.querySelector('#canvas-host').append(app.canvas);
   const files=[...SYMBOLS,'desktop','mobile-cabinet'];
   textures={};
+  let assetsLoaded=0;
   await Promise.all(files.map(async name=>{
     textures[name]=await Assets.load(`/assets/${name}.${name==='portrait-bg'?'jpg':'png'}`);
+    assetsLoaded++;
+    updateLoading(8+Math.round(72*assetsLoaded/files.length),`Loading game assets... ${assetsLoaded}/${files.length}`);
   }));
+  updateLoading(84,'Preparing animations...');
   spineSymbols=await loadSpineSymbols();
+  updateLoading(92,'Loading sounds...');
   await sounds.load();
   if(sounds.available) {sounds.enabled=true;state.sound=true;}
   app.renderer.resize(layout.width,layout.height);
@@ -487,8 +515,11 @@ async function init() {
   window.addEventListener('keydown',e=>{
     if(e.code==='Space' && !e.repeat && !dialog.open && e.target===document.body) {e.preventDefault();void spin();}
   });
+  await finishLoading();
 }
 init().catch(error=>{
   console.error(error);
-  stage.textContent='Unable to load the game. Please refresh and try again.';
+  loader.classList.add('is-error');
+  updateLoading(100,'Unable to load the game. Please refresh and try again.');
+  loadingPercent.textContent='';
 });

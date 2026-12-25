@@ -7,6 +7,35 @@
     <title>Touchdown Jackpot</title>
   </head>
   <body>
+    <section id="loader" role="status" aria-live="polite" aria-label="Loading Touchdown Jackpot">
+      <div class="loader-content">
+        <div class="loader-brand" aria-label="Touchdown Jackpot">
+          <svg class="loader-football" width="42" height="39" viewBox="0 0 42 39" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6.77101 29.9033C10.0596 34.4296 19.0769 33.4928 26.8952 27.8125C34.7134 22.1322 38.3909 13.8457 35.1024 9.31935C31.8138 4.79299 22.7964 5.72984 14.9782 11.4101C7.15993 17.0904 3.48242 25.3769 6.77101 29.9033Z" fill="black" fill-opacity="0.5"/>
+            <path d="M6.43376 27.8703C9.57287 32.191 18.1348 31.3298 25.5415 25.9485C32.9483 20.5671 36.4131 12.6904 33.274 8.36978C30.1349 4.04916 21.573 4.91033 14.1662 10.2917C6.75945 15.673 3.29465 23.5497 6.43376 27.8703Z" fill="url(#loader-football-gradient)" stroke-width="0.829409" stroke="#3B1202"/>
+            <path d="M7.58984 18.487C11.2899 17.8489 14.3833 18.7544 15.9717 20.9406C17.56 23.1268 17.4653 26.3486 15.7151 29.6704" stroke-width="1.38235" stroke="#FFFDF5"/>
+            <path d="M23.9921 6.56986C22.2418 9.89166 22.1471 13.1135 23.7355 15.2997C25.3238 17.4859 28.4172 18.3914 32.1173 17.7533" stroke-width="1.38235" stroke="#FFFDF5"/>
+            <path d="M14.6348 21.9118L25.0726 14.3283" stroke-width="1.01372" stroke-linecap="round" stroke="#FFFDF5"/>
+            <path d="M15.1445 18.6938L17.8529 22.4216" stroke-width="0.829409" stroke-linecap="round" stroke="#FFFDF5"/>
+            <path d="M17.2451 16.8823L20.2244 20.9829" stroke-width="0.829409" stroke-linecap="round" stroke="#FFFDF5"/>
+            <path d="M19.4824 15.2573L22.4617 19.3579" stroke-width="0.829409" stroke-linecap="round" stroke="#FFFDF5"/>
+            <path d="M21.8545 13.8185L24.5629 17.5464" stroke-width="0.829409" stroke-linecap="round" stroke="#FFFDF5"/>
+            <defs>
+              <radialGradient id="loader-football-gradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(13.8212 17.7188) rotate(-36) scale(23.887 13.9341)">
+                <stop stop-color="#DE6D26"/><stop offset="0.55" stop-color="#8C310A"/><stop offset="1" stop-color="#421202"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <span class="loader-touchdown">TOUCHDOWN</span>
+          <span class="loader-jackpot">JACKPOT</span>
+        </div>
+        <p id="loading-status">Preparing game...</p>
+        <div id="loading-track" role="progressbar" aria-label="Game loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="loading-fill"></div>
+        </div>
+        <div id="loading-percent">0%</div>
+      </div>
+    </section>
     <main id="game" aria-label="Touchdown Jackpot demo game">
       <div id="stage">
         <div id="canvas-host"></div>

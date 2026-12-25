@@ -5,6 +5,29 @@ body {
   color: #f5e7b3;
   font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
 }
+#loader {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #d4b42c;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at center, #103b2d 0%, #071d21 54%, #061820 100%);
+  color: #e9f2e8;
+  transition: opacity 260ms ease, visibility 260ms ease;
+}
+#loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-content { width: min(440px, calc(100vw - 40px)); text-align: center; }
+.loader-brand { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 16px; text-shadow: 0 2px 5px #0009; }
+.loader-football { position: absolute; width: 52px; height: 39px; top: -15px; left: calc(50% - 26px); filter: drop-shadow(0 2px 3px #0009); }
+.loader-touchdown { color: #ffdc00; font-size: clamp(27px, 8vw, 47px); font-weight: 900; letter-spacing: 2px; line-height: 1.1; }
+.loader-jackpot { margin-top: 2px; color: #2ed86a; font-size: clamp(20px, 5vw, 30px); font-weight: 900; letter-spacing: 3px; line-height: 1.05; }
+#loading-status { margin: 22px 0 12px; color: #c6d9ce; font-size: 14px; letter-spacing: .4px; }
+#loading-track { height: 10px; overflow: hidden; border: 1px solid #bda421; border-radius: 8px; background: #061611; box-shadow: inset 0 1px 4px #000b, 0 0 12px #25ba5b30; }
+#loading-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #15984c, #30df6a 65%, #ffdc20); box-shadow: 0 0 10px #24d967a8; transition: width 180ms ease; }
+#loading-percent { margin-top: 9px; color: #ffdc20; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#loader.is-error #loading-fill { background: #d9a919; }
 #game {
   min-height: 100vh;
   min-height: 100dvh;
