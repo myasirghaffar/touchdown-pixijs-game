@@ -3,5 +3,6 @@
   "spin": "/assets/sounds/spin.mp3",
   "stop": "/assets/sounds/stop.mp3",
   "win": "/assets/sounds/win.mp3",
-  "bonus": "/assets/sounds/bonus.mp3"
+  "bonus": "/assets/sounds/bonus.mp3",
+  "break": "/assets/sounds/break.mp3"
 }

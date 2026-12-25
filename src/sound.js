@@ -5,7 +5,7 @@ export class GameSounds {
     this.clips=new Map();
     this.active=new Set();
     this.reel=null;
-    this.levels={click:.35,spin:.38,stop:.34,win:.48,bonus:.55};
+    this.levels={click:.35,spin:.38,stop:.34,win:.48,bonus:.55,break:.52};
   }
   async load() {
     try {

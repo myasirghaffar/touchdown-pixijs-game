@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Sprite, Text, Rectangle } from 'pixi.js';
+import { Application, Assets, Container, FillGradient, Graphics, Sprite, Text, Rectangle } from 'pixi.js';
 import { SYMBOLS, INITIAL_GRID, pickSymbol, findWins, cascade } from './logic.js';
 import './style.css';
 import { loadSpineSymbols } from './spine.js';
@@ -25,6 +25,7 @@ const media = matchMedia('(max-width: 820px)');
 const desktopLayout = {
   width:1132,height:675, grid:{x:272,y:185,w:600,h:272},
   buttons:{
+    'bet-minus':[450,624,40,40],'bet-plus':[632,624,40,40],
     bonus:[34,249,112,112],auto:[1025,94,49,49],spin:[1000,175,99,98],
     fast:[1025,288,49,49],sound:[1025,370,49,49],menu:[1025,452,49,49],
     bet:[430,494,288,34],settings:[1062,621,47,47]
@@ -33,9 +34,10 @@ const desktopLayout = {
 const portraitLayout = {
   width:430,height:831, grid:{x:65,y:167,w:299,h:260},
   buttons:{
+    'bet-minus':[114,783,38,40],'bet-plus':[284,783,38,40],
     bonus:[40,539,80,80],spin:[166,530,96,96],auto:[325,546,48,48],
     fast:[117,643,44,44],sound:[196,643,44,44],menu:[272,643,44,44],
-    bet:[120,456,190,27],settings:[374,783,40,40]
+    bet:[120,456,190,27]
   }
 };
 function text(value,x,y,size,color='#ffdc30',anchor=.5,extra={}) {
@@ -67,6 +69,7 @@ function createScene() {
   } else {
     background=sprite('mobile-cabinet');scene.addChild(background);
   }
+  drawFooter();
   const b=layout.grid;
   reelLayer=new Container();scene.addChild(reelLayer);
   mask=new Graphics().rect(b.x,b.y,b.w,b.h).fill(0xffffff);
@@ -86,36 +89,91 @@ function renderGrid(grid) {
   const b=layout.grid,cw=b.w/5,ch=b.h/4;
   grid.forEach((name,i)=>reelLayer.addChild(makeSymbol(name,b.x+(i%5+.5)*cw,b.y+(Math.floor(i/5)+.5)*ch)));
 }
+function drawFooter() {
+  const g=new Graphics();
+  if(mobile) {
+    // Fully cover the baked footer controls from the supplied cabinet image.
+    g.rect(0,774,430,57).fill(0x071923);
+    g.rect(0,775,430,2).fill(0xf2c51b);
+    g.rect(0,777,430,2).fill({color:0x23c66a,alpha:.8});
+    g.roundRect(106,779,218,48,15).fill(0x071f14).stroke({color:0xb99813,width:1});
+    g.roundRect(156,783,118,40,11).fill(0x06150d).stroke({color:0xf6af00,width:1});
+    drawBetButton(g,114,783,38,40);
+    drawBetButton(g,284,783,38,40);
+  } else {
+    g.rect(0,612,1132,63).fill(0x071923);
+    g.rect(0,612,1132,2).fill(0xf2c51b);
+    g.rect(0,614,1132,2).fill({color:0x23c66a,alpha:.8});
+    g.roundRect(443,619,246,50,16).fill(0x071f14).stroke({color:0xf6af00,width:1});
+    g.roundRect(493,624,132,40,11).fill(0x06150d).stroke({color:0xf6af00,width:1});
+    drawBetButton(g,450,624,40,40);
+    drawBetButton(g,632,624,40,40);
+  }
+  scene.addChild(g);
+}
+function drawBetButton(g,x,y,w,h) {
+  g.roundRect(x,y+3,w,h,11).fill(0x063317);
+  g.roundRect(x,y,w,h,11).fill({color:0x000000,alpha:.24});
+  const emerald=new FillGradient({
+    type:'linear',start:{x:0,y:0},end:{x:0,y:1},
+    colorStops:[{offset:0,color:0x31da5e},{offset:.48,color:0x26bc5c},{offset:1,color:0x127837}]
+  });
+  g.roundRect(x,y,w,h,11).fill(emerald).stroke({color:0xfed700,width:1});
+  g.roundRect(x+3,y+3,w-6,Math.max(10,h*.34),8).fill({color:0x9bffb0,alpha:.16});
+}
 function renderLabels() {
   labels.removeChildren().forEach(c=>c.destroy());
   if(!mobile) {
-    addText(labels,money(state.balance),75,651,23,'#ffda00',0);
-    addText(labels,money(state.bet),1042,651,23,'#ffda00',1);
-    addText(labels,state.status,574,645,10,'#c5e3d0');
+    labels.addChild(new Graphics().circle(78,643,19).fill(0x071629).stroke({color:0xffd500,width:2}));
+    addText(labels,'▤',78,643,17,'#ffdb00');
+    addText(labels,'COINS',101,630,10,'#b6d5c3',0);
+    addText(labels,money(state.balance),101,651,22,'#ffda00',0);
+    addText(labels,'BET',540,644,12,'#b8d4c2');
+    addText(labels,money(state.bet),575,644,25,'#fed700');
+    addText(labels,'−',470,644,23,'#fed700');
+    addText(labels,'+',652,644,23,'#fed700');
+    addText(labels,'DEMO PLAY',1010,643,11,'#c5e3d0',1);
+    addText(labels,'◆',1030,643,9,'#ffda00');
+    addText(labels,'NO CASH VALUE',1111,643,11,'#c5e3d0',1);
     addText(labels,state.golden?'GOLDEN BET':state.freeSpins?`FREE SPINS  ◆  ${state.freeSpins}`:'PLACE YOUR BET',574,511,12,'#ffda00');
   } else {
-    addText(labels,money(state.balance),63,813,19,'#ffda00',0);
-    addText(labels,money(state.bet),367,813,19,'#ffda00',1);
-    if(state.status==='DEMO PLAY  ◆  NO CASH VALUE') {
-      addText(labels,'DEMO PLAY',215,797,11,'#c5e3d0');
-      addText(labels,'NO CASH',215,811,11,'#ffda00');
-    } else {
-      const parts=state.status.split('◆').map(s=>s.trim());
-      addText(labels,parts[0],215,797,parts[0].length>16?8:10,'#c5e3d0');
-      addText(labels,parts[1]||'DEMO PLAY',215,811,(parts[1]||'').length>15?8:11,'#ffda00');
-    }
+    labels.addChild(new Graphics().circle(36,803,17).fill(0x071629).stroke({color:0xffd500,width:2}));
+    addText(labels,'▤',36,803,15,'#ffdb00');
+    addText(labels,'COINS',58,793,9,'#b6d5c3',0);
+    addText(labels,money(state.balance),58,812,18,'#ffda00',0);
+    addText(labels,'BET',181,802,9,'#b8d4c2');
+    addText(labels,money(state.bet),213,802,16,'#fed700');
+    addText(labels,'−',133,802,21,'#fed700');
+    addText(labels,'+',303,802,21,'#fed700');
+    addText(labels,'DEMO PLAY',383,797,8,'#c5e3d0');
+    addText(labels,'◆',354,810,7,'#ffda00');
+    addText(labels,'NO CASH VALUE',389,810,7,'#c5e3d0');
     addText(labels,state.golden?'GOLDEN BET':state.freeSpins?`FREE SPINS ◆ ${state.freeSpins}`:'PLACE YOUR BET',215,470,11,'#ffda00');
   }
   if(!state.sound) {
     const [x,y,r]=mobile?[218,665,20]:[1049.5,394.5,22];
-    const muted=new Graphics().circle(x,y,r).fill(0x07552f)
-      .stroke({color:0xd8ad24,width:2});
-    labels.addChild(muted);
-    addText(labels,'×',x,y,mobile?40:27,'#ffe244');
+    labels.addChild(new Graphics().circle(x,y,r).fill(0x07552f).stroke({color:0xd8ad24,width:2}));
+    addText(labels,'×',x,y,mobile?30:22,'#ffe244');
   }
+  if(state.auto) drawAutoStop(labels);
+  else addText(labels,'Autoplay',mobile?349:1049,mobile?608:155,11,'#f1f7f3');
   updateButtons();
 }
-const names = {bonus:'Take bonus',auto:'Toggle autoplay',spin:'Spin reels',fast:'Toggle fast spin',
+function drawAutoStop(parent) {
+  const x=mobile?349:1049,y=mobile?570:118,r=mobile?23:22;
+  const g=new Graphics();
+  const green=new FillGradient({type:'linear',start:{x:0,y:0},end:{x:0,y:1},
+    colorStops:[{offset:0,color:0x1a5934},{offset:.55,color:0x0d331e},{offset:1,color:0x071a10}]});
+  g.circle(x,y,r+3).fill(0x031c13);
+  g.circle(x,y,r+1).fill(0xc99500);
+  g.circle(x,y,r-2).fill(green).stroke({color:0xffd700,width:2});
+  parent.addChild(g);
+  const stopMark=mobile?11:10;
+  parent.addChild(new Graphics().roundRect(x-stopMark/2,y-stopMark/2,stopMark,stopMark,1).fill(0xffdc00));
+  const labelY=y+r+15;
+  addText(parent,'STOP',x,labelY,mobile?11:10,'#ffffff',.5,{letterSpacing:.5,stroke:{color:'#071923',width:2}});
+}
+const names = {'bet-minus':'Decrease bet','bet-plus':'Increase bet',bonus:'Take bonus',auto:'Toggle autoplay',spin:'Spin reels',fast:'Toggle fast spin',
   sound:'Toggle sound',menu:'Open game menu',bet:'Change bet',settings:'Open bet and game settings'};
 function makeControls() {
   controls.replaceChildren();controlButtons.clear();
@@ -188,8 +246,61 @@ async function dropGrid(result,origins) {
 function highlight(cells) {
   const b=layout.grid,cw=b.w/5,ch=b.h/4;
   glow.clear();
-  cells.forEach(i=>glow.roundRect(b.x+(i%5)*cw+3,b.y+Math.floor(i/5)*ch+3,cw-6,ch-6,7)
-    .fill({color:0xffd631,alpha:.22}).stroke({color:0xffad00,width:3,alpha:.9}));
+  cells.forEach(i=>{
+    const x=b.x+(i%5)*cw,y=b.y+Math.floor(i/5)*ch;
+    glow.roundRect(x+1,y+1,cw-2,ch-2,9).fill({color:0xffb900,alpha:.24})
+      .stroke({color:0xffa900,width:6,alpha:.98});
+    glow.roundRect(x+7,y+7,cw-14,ch-14,6).fill({color:0xfff7b0,alpha:.12})
+      .stroke({color:0xfff6bd,width:2,alpha:.95});
+  });
+}
+async function breakWinningSymbols(cells) {
+  const symbols=[...reelLayer.children];
+  const pieces=[];
+  const duration=state.fast?230:340;
+  sounds.play('break');
+  await animate(duration,p=>{
+    const pulse=.5+.5*Math.sin(p*Math.PI*6);
+    highlight(cells);
+    glow.alpha=.82+.18*pulse;
+    for(const i of cells) {
+      const symbol=symbols[i];
+      if(!symbol) continue;
+      const shake=(1-p)*Math.sin(p*52+i*1.7)*(state.fast?2:3);
+      symbol.x=layout.grid.x+(i%5+.5)*layout.grid.w/5+shake;
+      symbol.rotation=shake*.003;
+      if(p>.68) {
+        const shatter=(p-.68)/.32;
+        symbol.scale.set(Math.max(.04,1-shatter*.96));
+        symbol.alpha=Math.max(0,1-shatter*1.15);
+      }
+    }
+  });
+  const b=layout.grid,cw=b.w/5,ch=b.h/4;
+  const debris=new Container();scene.addChild(debris);
+  for(const index of cells) {
+    const cx=b.x+(index%5+.5)*cw,cy=b.y+(Math.floor(index/5)+.5)*ch;
+    for(let n=0;n<7;n++) {
+      const angle=(n/7)*Math.PI*2+(index%3)*.2;
+      const size=3+(n%3)*1.3;
+      const shard=new Graphics().poly([-size,0,0,-size,size,0,0,size])
+        .fill(n%2?0xffdf45:0xfff4b0).stroke({color:0xb77909,width:1});
+      shard.position.set(cx,cy);debris.addChild(shard);
+      pieces.push({shard,cx,cy,angle,distance:16+(n%3)*7,spin:(n%2?1:-1)*.18});
+    }
+  }
+  try {
+    await animate(state.fast?180:260,p=>{
+      pieces.forEach(({shard,cx,cy,angle,distance,spin})=>{
+        const travel=1-Math.pow(1-p,2);
+        shard.x=cx+Math.cos(angle)*distance*travel;
+        shard.y=cy+Math.sin(angle)*distance*travel+14*p*p;
+        shard.rotation=spin*p*5;shard.alpha=1-p;shard.scale.set(1-p*.45);
+      });
+    });
+  } finally {
+    debris.removeFromParent();debris.destroy({children:true});
+  }
 }
 // Center-stage reveal shown after the total payout is known.
 async function showBanner(title, subtitle, cue) {
@@ -266,7 +377,8 @@ async function spin() {
       total=round(total+payout);
       const cells=[...new Set(wins.flatMap(w=>w.cells))];
       state.status=`CASCADE ×${multiplier} ◆ +${money(payout)}`;renderLabels();highlight(cells);
-      await wait(state.fast?220:500);glow.clear();
+      await wait(state.fast?170:340);
+      await breakWinningSymbols(cells);glow.clear();
       const next=cascade(state.grid,cells,state.golden&&!free);state.grid=next.grid;
       await dropGrid(next.grid,next.origins);
       multiplier=Math.min(32,multiplier*2);
@@ -326,6 +438,8 @@ function act(key) {
   if(state.spinning||state.presenting||dialog.open) return;
   if(key!=='sound' && key!=='spin') sounds.play('click');
   switch(key) {
+    case 'bet-minus': state.bet=Math.max(.5,round(state.bet-.5));renderLabels();break;
+    case 'bet-plus': state.bet=Math.min(10,round(state.bet+.5));renderLabels();break;
     case 'spin': void spin();break;
     case 'auto': state.auto=true;renderLabels();scheduleSpin();break;
     case 'fast': state.fast=!state.fast;renderLabels();break;
