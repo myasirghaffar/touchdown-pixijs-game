@@ -58,6 +58,20 @@ body {
 .game-control:disabled { cursor: default; }
 .game-control[aria-pressed="true"] { box-shadow: 0 0 12px 2px #ffe544a0; }
 .game-control.pill { border-radius: 12px; }
+.game-control.bet-step { border-radius: 8px; }
+.game-control.bet-step:hover:not(:disabled), .game-control.bet-step:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.game-control.bet-step:hover:not(:disabled)::after, .game-control.bet-step:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 6px 5.7px;
+  border: 2px solid #ffe152;
+  border-radius: 8px;
+  box-shadow: 0 0 12px #ffd21b9c, inset 0 0 8px #ffda4570;
+  pointer-events: none;
+}
 dialog {
   width: min(460px, calc(100vw - 28px));
   border: 1px solid #dbad29;

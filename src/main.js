@@ -55,7 +55,7 @@ const desktopLayout = {
 const portraitLayout = {
   width:430,height:831, grid:{x:65,y:167,w:299,h:260},
   buttons:{
-    'bet-minus':[114,783,38,40],'bet-plus':[284,783,38,40],
+    'bet-minus':[138.6,787,38,40],'bet-plus':[257.6,787,38,40],
     bonus:[40,539,80,80],spin:[166,530,96,96],auto:[325,546,48,48],
     fast:[117,643,44,44],sound:[196,643,44,44],menu:[272,643,44,44],
     bet:[120,456,190,27]
@@ -117,10 +117,10 @@ function drawFooter() {
     g.rect(0,774,430,57).fill(0x071923);
     g.rect(0,775,430,2).fill(0xf2c51b);
     g.rect(0,777,430,2).fill({color:0x23c66a,alpha:.8});
-    g.roundRect(106,779,218,48,15).fill(0x071f14).stroke({color:0xb99813,width:1});
-    g.roundRect(156,783,118,40,11).fill(0x06150d).stroke({color:0xf6af00,width:1});
-    drawBetButton(g,114,783,38,40);
-    drawBetButton(g,284,783,38,40);
+    g.roundRect(138.7,783,152.6,44,15).fill(0x071f14).stroke({color:0xb99813,width:1});
+    g.roundRect(173.7,787,82.6,36,11).fill(0x06150d).stroke({color:0xf6af00,width:1});
+    drawBetButton(g,144.3,793,26.6,28);
+    drawBetButton(g,263.3,793,26.6,28);
   } else {
     g.rect(0,612,1132,63).fill(0x071923);
     g.rect(0,612,1132,2).fill(0xf2c51b);
@@ -133,14 +133,15 @@ function drawFooter() {
   scene.addChild(g);
 }
 function drawBetButton(g,x,y,w,h) {
-  g.roundRect(x,y+3,w,h,11).fill(0x063317);
-  g.roundRect(x,y,w,h,11).fill({color:0x000000,alpha:.24});
+  const radius=mobile?8:11;
+  g.roundRect(x,y+3,w,h,radius).fill(0x063317);
+  g.roundRect(x,y,w,h,radius).fill({color:0x000000,alpha:.24});
   const emerald=new FillGradient({
     type:'linear',start:{x:0,y:0},end:{x:0,y:1},
     colorStops:[{offset:0,color:0x31da5e},{offset:.48,color:0x26bc5c},{offset:1,color:0x127837}]
   });
-  g.roundRect(x,y,w,h,11).fill(emerald).stroke({color:0xfed700,width:1});
-  g.roundRect(x+3,y+3,w-6,Math.max(10,h*.34),8).fill({color:0x9bffb0,alpha:.16});
+  g.roundRect(x,y,w,h,radius).fill(emerald).stroke({color:0xfed700,width:1});
+  g.roundRect(x+3,y+3,w-6,Math.max(10,h*.34),Math.max(6,radius-3)).fill({color:0x9bffb0,alpha:.16});
 }
 function renderLabels() {
   labels.removeChildren().forEach(c=>c.destroy());
@@ -162,10 +163,10 @@ function renderLabels() {
     addText(labels,'▤',36,803,15,'#ffdb00');
     addText(labels,'COINS',58,793,9,'#b6d5c3',0);
     addText(labels,money(state.balance),58,812,18,'#ffda00',0);
-    addText(labels,'BET',181,802,9,'#b8d4c2');
-    addText(labels,money(state.bet),213,802,16,'#fed700');
-    addText(labels,'−',133,802,21,'#fed700');
-    addText(labels,'+',303,802,21,'#fed700');
+    addText(labels,'BET',191,806,9,'#b8d4c2');
+    addText(labels,money(state.bet),214,806,16,'#fed700');
+    addText(labels,'−',157.6,806,15,'#fed700');
+    addText(labels,'+',276.6,806,15,'#fed700');
     addText(labels,'DEMO PLAY',383,797,8,'#c5e3d0');
     addText(labels,'◆',354,810,7,'#ffda00');
     addText(labels,'NO CASH VALUE',389,810,7,'#c5e3d0');
@@ -200,7 +201,7 @@ function makeControls() {
   controls.replaceChildren();controlButtons.clear();
   Object.entries(layout.buttons).forEach(([key,[x,y,w,h]])=>{
     const btn=document.createElement('button');
-    btn.className='game-control'+(['bet'].includes(key)?' pill':'');
+    btn.className='game-control'+(['bet'].includes(key)?' pill':'')+(['bet-minus','bet-plus'].includes(key)?' bet-step':'');
     btn.type='button';btn.setAttribute('aria-label',names[key]);
     Object.assign(btn.style,{left:`${x/layout.width*100}%`,top:`${y/layout.height*100}%`,
       width:`${w/layout.width*100}%`,height:`${h/layout.height*100}%`});
